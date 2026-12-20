@@ -44,19 +44,23 @@ real photography, purposeful CSS animation that respects `prefers-reduced-motion
 
 Mandatory (from the internship brief):
 
-- [ ] Sign up, log in, log out
-- [ ] Authentication and authorization; users only ever see their own notes
-- [ ] Create, read, update, delete notes
-- [ ] Rich text editing (headings, lists, checklists, quotes, bold, italic, underline)
-- [ ] PostgreSQL database with a designed schema
-- [ ] Pino logging: important events, errors, HTTP requests and responses, user activity
-- [ ] Global exception handling middleware, errors logged with Pino
-- [ ] Backend unit tests with Mocha and Chai (controllers, services, data access)
-- [ ] Frontend unit tests with Jest
-- [ ] SonarQube analysis with rules for JavaScript and TypeScript
-- [ ] Git with feature branches, meaningful commits and pull requests
+- [x] Sign up, log in, log out
+- [x] Authentication and authorization; users only ever see their own notes
+- [x] Create, read, update, delete notes
+- [x] Rich text editing (headings, lists, checklists, quotes, bold, italic, underline)
+- [x] PostgreSQL database with a designed schema
+- [x] Pino logging: important events, errors, HTTP requests and responses, user activity
+- [x] Global exception handling middleware, errors logged with Pino
+- [x] Backend unit tests with Mocha and Chai (controllers, services, data access)
+- [x] Frontend unit tests with Jest
+- [ ] SonarQube analysis with rules for JavaScript and TypeScript (settings ready in `sonar-project.properties`; first scan still to run)
+- [x] Git with feature branches, meaningful commits and pull requests
 
-Optional, only after the mandatory list is done: search and filter, export and import, Socket.IO.
+Optional, only after the mandatory list is done:
+
+- [x] Search and filter (search, favourites, shelves)
+- [ ] Export and import
+- [ ] Socket.IO
 
 ## 3. Decisions already made
 
@@ -117,7 +121,7 @@ Rules:
 users (
   id            uuid primary key default gen_random_uuid(),
   name          text not null,
-  email         citext unique not null,
+  email         text not null,          -- unique on lower(email), stored in lower case
   password_hash text not null,
   created_at    timestamptz not null default now()
 )
@@ -135,6 +139,7 @@ notes (
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 )
+create unique index on users (lower(email));
 create index on notes (user_id, updated_at desc);
 ```
 
@@ -180,11 +185,13 @@ Error responses always look like `{ "error": { "code": "NOT_FOUND", "message": "
 * Server: Mocha + Chai, Supertest for routes, c8 for coverage. Test services (with a fake repository),
   controllers and routes, and repositories against a separate `margin_test` database.
 * Client: Jest + React Testing Library for components and hooks (auth forms, note list, paper picker, editor toolbar).
+  Jest runs through Babel (`babel.config.cjs`) because ts-jest does not support TypeScript 7 yet.
 * Must have tests for: signup and login rules, ownership (user A cannot read, edit or delete user B's note),
   validation errors, and the error handler.
 * Run the tests after every meaningful change and **report the real output**. Never say something works
   without running it.
-* Commands (once scaffolded): `npm test` in `server/` and in `client/`; `npm run coverage` writes `lcov` for SonarQube.
+* Commands: `npm test` or `npm run coverage` from the root (runs both), or inside `server/` and `client/`.
+  Coverage writes `lcov.info` files for SonarQube.
 
 ## 8. SonarQube
 
